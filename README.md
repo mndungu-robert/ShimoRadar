@@ -4,16 +4,12 @@
  
 | Group member | Admission number |
 |---|---|
-| [Name 1] | [Admission no.] |
-| [Name 2] | [Admission no.] |
-| [Name 3] | [Admission no.] |
+| Maina Robert Ndung'u | 190007 |
+| Ingridius Kisiwani | 190377 |
+| Natalie Chelagat | 189595 |
  
 - **Course:** Mobile Application Development
-- **Mockups (as presented in class):** [paste the link here]
-- **Demo video (7 min):** `video/` folder in this submission
-- **APK:** `apk/` folder in this submission
----
- 
+
 ## 1. Background, problem and solution
  
 **Background.** Damaged roads (potholes, cracks, flooding) cause accidents and vehicle damage. The road authority usually finds out late and without a precise location.
