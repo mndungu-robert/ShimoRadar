@@ -120,12 +120,12 @@ app/src/main/assets/best.tflite   the trained YOLOv8n model
  
 ## 9. Credits and licences
  
-- **RDD2022** road-damage dataset (Arya et al., 2022). [verify and paste the full reference]
+- **RDD2022** road-damage dataset (Arya et al., 2022).
 - **Ultralytics YOLOv8 and YOLOv5**: model architecture and training tools (AGPL-3.0).
 - **TensorFlow Lite**, **Jetpack Compose**, **CameraX**, **Navigation Compose**: Google / AndroidX (Apache 2.0).
 - **osmdroid** (Apache 2.0) and map data and tiles by **OpenStreetMap contributors** (ODbL).
 - Icons are custom vector drawables made for this project.
-- [If your course requires it, add a short note on any AI coding assistant used and how.]
+
 ## 10. Future work
 - Shared backend (for example Firebase) so citizens and the authority use different phones, with real login in place of the demo PIN
 - Retrain the model with local road photos, including close-ups and wet potholes, and add a flooding class
