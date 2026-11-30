@@ -6,6 +6,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.graphics.BitmapFactory
 import android.location.Location
 import android.net.Uri
 import android.provider.Settings
@@ -23,6 +24,7 @@ import androidx.camera.lifecycle.ProcessCameraProvider
 import androidx.camera.view.PreviewView
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +44,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -60,6 +63,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
@@ -116,6 +120,8 @@ fun ScanScreen(
     var torchOn by remember { mutableStateOf(false) }
     var camera by remember { mutableStateOf<Camera?>(null) }
     var capturing by remember { mutableStateOf(false) }
+    var showSourcePicker by remember { mutableStateOf(false) }
+    var showSamplePicker by remember { mutableStateOf(false) }
     val imageCapture = remember { ImageCapture.Builder().build() }
 
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -168,6 +174,29 @@ fun ScanScreen(
     val contentLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.GetContent()
     ) { uri -> handlePickedImage(uri) }
+
+    fun openDeviceGallery() {
+        if (hasPhotoPicker(context)) {
+            try {
+                pickLauncher.launch(
+                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                )
+            } catch (e: ActivityNotFoundException) {
+                contentLauncher.launch("image/*")
+            }
+        } else {
+            contentLauncher.launch("image/*")
+        }
+    }
+
+    fun pickSample(assetName: String) {
+        val file = copySampleToAppStorage(context, assetName)
+        if (file != null) {
+            proceedWith(file)
+        } else {
+            Toast.makeText(context, "Could not open that sample photo", Toast.LENGTH_SHORT).show()
+        }
+    }
 
     Column(
         modifier = modifier
@@ -318,19 +347,7 @@ fun ScanScreen(
                     )
                 }
                 TextButton(
-                    onClick = {
-                        if (hasPhotoPicker(context)) {
-                            try {
-                                pickLauncher.launch(
-                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                                )
-                            } catch (e: ActivityNotFoundException) {
-                                contentLauncher.launch("image/*")
-                            }
-                        } else {
-                            contentLauncher.launch("image/*")
-                        }
-                    },
+                    onClick = { showSourcePicker = true },
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text("Choose from gallery", color = CoralDark, fontWeight = FontWeight.Bold)
@@ -338,9 +355,76 @@ fun ScanScreen(
             }
         }
     }
+
+    if (showSourcePicker) {
+        AlertDialog(
+            onDismissRequest = { showSourcePicker = false },
+            title = { Text("Choose a photo", color = Navy, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Button(
+                        onClick = {
+                            showSourcePicker = false
+                            openDeviceGallery()
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = Coral,
+                            contentColor = Navy
+                        )
+                    ) {
+                        Text("Device gallery", fontWeight = FontWeight.Bold)
+                    }
+                    Button(
+                        onClick = {
+                            showSourcePicker = false
+                            showSamplePicker = true
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(48.dp),
+                        shape = RoundedCornerShape(14.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = CoralTint,
+                            contentColor = CoralDark
+                        )
+                    ) {
+                        Text("Sample road photos", fontWeight = FontWeight.Bold)
+                    }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showSourcePicker = false }) {
+                    Text("Cancel", color = CoralDark)
+                }
+            }
+        )
+    }
+
+    if (showSamplePicker) {
+        AlertDialog(
+            onDismissRequest = { showSamplePicker = false },
+            title = { Text("Sample road photos", color = Navy, fontWeight = FontWeight.Bold) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    SamplePhotoOption("Road 1", "Road1.jpeg") { pickSample("Road1.jpeg") }
+                    SamplePhotoOption("Road 2", "Road2.jpeg") { pickSample("Road2.jpeg") }
+                    SamplePhotoOption("Road 3", "Road3.jpeg") { pickSample("Road3.jpeg") }
+                }
+            },
+            confirmButton = {},
+            dismissButton = {
+                TextButton(onClick = { showSamplePicker = false }) {
+                    Text("Cancel", color = CoralDark)
+                }
+            }
+        )
+    }
 }
-
-
 
 @Composable
 private fun LocationRow(
@@ -394,6 +478,54 @@ private fun LocationRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(subtitle, fontSize = 12.sp, fontWeight = FontWeight.SemiBold, color = subtitleColor)
+        }
+    }
+}
+
+@Composable
+private fun SamplePhotoOption(label: String, assetName: String, onPick: () -> Unit) {
+    val context = LocalContext.current
+    val thumbnail = remember(assetName) {
+        try {
+            context.assets.open("samples/$assetName").use { stream ->
+                BitmapFactory.decodeStream(stream)?.asImageBitmap()
+            }
+        } catch (e: Exception) {
+            Log.e(TAG, "Could not load sample thumbnail $assetName", e)
+            null
+        }
+    }
+
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(72.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(CoralTint)
+            .clickable(role = Role.Button, onClick = onPick)
+            .padding(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (thumbnail != null) {
+            Image(
+                bitmap = thumbnail,
+                contentDescription = label,
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(12.dp))
+            )
+        } else {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(12.dp))
+                    .background(Color(0xFFE2E8F0))
+            )
+        }
+        Spacer(Modifier.width(14.dp))
+        Column {
+            Text(label, fontSize = 15.sp, fontWeight = FontWeight.Bold, color = Navy)
+            Text("Tap to analyse", fontSize = 12.sp, color = Muted)
         }
     }
 }
@@ -455,6 +587,20 @@ private fun copyToAppStorage(context: Context, uri: Uri): File? {
         input.use { source -> file.outputStream().use { target -> source.copyTo(target) } }
         file
     } catch (e: Exception) {
+        null
+    }
+}
+
+private fun copySampleToAppStorage(context: Context, assetName: String): File? {
+    return try {
+        val dir = File(context.filesDir, "reports").apply { mkdirs() }
+        val file = File(dir, "sample_${System.currentTimeMillis()}.jpg")
+        context.assets.open("samples/$assetName").use { source ->
+            file.outputStream().use { target -> source.copyTo(target) }
+        }
+        file
+    } catch (e: Exception) {
+        Log.e(TAG, "Could not copy sample photo $assetName", e)
         null
     }
 }
