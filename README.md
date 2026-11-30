@@ -1,6 +1,5 @@
 # ShimoRadar (SmartRoad): citizen road-damage reporting
  
-> Replace everything in **[square brackets]** before you submit.
  
 | Group member | Admission number |
 |---|---|
@@ -9,6 +8,7 @@
 | Natalie Chelagat | 189595 |
  
 - **Course:** Mobile Application Development
+- **AndroidStudio version:** Android Studio Rabbit 2 | 2026.2.2
 
 ## 1. Background, problem and solution
  
