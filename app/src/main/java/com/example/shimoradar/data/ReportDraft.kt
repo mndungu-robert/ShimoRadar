@@ -9,6 +9,9 @@ object ReportDraft {
     var longitude: Double? = null
     var address: String? = null
 
+    /** Set when the user starts a report from a Home category tile. */
+    var preferredType: String? = null
+
     fun set(severity: String, location: Location?, address: String?) {
         this.severity = severity
         latitude = location?.latitude
@@ -28,5 +31,6 @@ object ReportDraft {
         latitude = null
         longitude = null
         address = null
+        preferredType = null
     }
 }

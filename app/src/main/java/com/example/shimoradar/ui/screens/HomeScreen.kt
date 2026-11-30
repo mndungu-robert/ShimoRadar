@@ -1,5 +1,8 @@
 package com.example.shimoradar.ui.screens
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
@@ -29,6 +32,11 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
@@ -38,13 +46,18 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.shimoradar.R
+import com.example.shimoradar.data.AppSettings
 import com.example.shimoradar.data.MockData
+import com.example.shimoradar.data.UserLocation
+import com.example.shimoradar.data.distanceMeters
+import com.example.shimoradar.data.distanceText
 import com.example.shimoradar.ui.components.ReportCard
 import com.example.shimoradar.ui.theme.AmberBg
 import com.example.shimoradar.ui.theme.AmberFg
@@ -58,22 +71,68 @@ import com.example.shimoradar.ui.theme.Navy
 import com.example.shimoradar.ui.theme.RedBg
 import com.example.shimoradar.ui.theme.RedFg
 import com.example.shimoradar.ui.theme.Sand
-import com.example.shimoradar.ui.theme.ShimoradarTheme
 
 @Composable
 fun HomeScreen(
     onScanClick: () -> Unit,
     onSeeAllClick: () -> Unit,
     onReportClick: (Int) -> Unit,
+    onCategoryClick: (String) -> Unit,
+    onBellClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val context = LocalContext.current
+    val reports = MockData.reports
+    val here = UserLocation.current
+
+    // Ask for location once per session so distances can be shown.
+    var asked by rememberSaveable { mutableStateOf(false) }
+    val locationLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { UserLocation.refresh(context) }
+
+    fun requestLocation() {
+        locationLauncher.launch(
+            arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+        )
+    }
+
+    LaunchedEffect(Unit) {
+        if (UserLocation.hasPermission(context)) {
+            UserLocation.refresh(context)
+        } else if (!asked) {
+            asked = true
+            requestLocation()
+        }
+    }
+
+    val nearby = if (here != null) {
+        reports.sortedBy { distanceMeters(it) ?: Float.MAX_VALUE }
+    } else {
+        reports.toList()
+    }
+    val noun = if (reports.size == 1) "report" else "reports"
+    val subtitle = when {
+        reports.isEmpty() -> "No reports yet"
+        here == null -> "Tap to allow location for distances"
+        else -> {
+            val nearest = nearby.firstOrNull()?.let { distanceText(it) }
+            if (nearest != null) "${reports.size} $noun · nearest $nearest" else "${reports.size} $noun"
+        }
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 120.dp)
     ) {
-        HomeHeader()
+        HomeHeader(
+            subtitle = subtitle,
+            subtitleClickable = here == null && reports.isNotEmpty(),
+            onSubtitleClick = { requestLocation() },
+            onBellClick = onBellClick
+        )
         Spacer(Modifier.height(22.dp))
         ScanBanner(onScanClick)
         Spacer(Modifier.height(24.dp))
@@ -81,9 +140,9 @@ fun HomeScreen(
         SectionTitle("What did you spot?")
         Spacer(Modifier.height(12.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-            CategoryTile("Pothole", R.drawable.ic_pothole, RedBg, RedFg, Modifier.weight(1f))
-            CategoryTile("Cracks", R.drawable.ic_crack, AmberBg, AmberFg, Modifier.weight(1f))
-            CategoryTile("Flooding", R.drawable.ic_flood, IndigoBg, IndigoFg, Modifier.weight(1f))
+            CategoryTile("Pothole", R.drawable.ic_pothole, RedBg, RedFg, { onCategoryClick("Pothole") }, Modifier.weight(1f))
+            CategoryTile("Cracks", R.drawable.ic_crack, AmberBg, AmberFg, { onCategoryClick("Crack") }, Modifier.weight(1f))
+            CategoryTile("Flooding", R.drawable.ic_flood, IndigoBg, IndigoFg, { onCategoryClick("Flooding") }, Modifier.weight(1f))
         }
 
         Spacer(Modifier.height(24.dp))
@@ -102,13 +161,30 @@ fun HomeScreen(
             )
         }
         Spacer(Modifier.height(12.dp))
-        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-            MockData.reports.take(2).forEach { report ->
-                ReportCard(
-                    report = report,
-                    trailingText = report.distance,
-                    onClick = { onReportClick(report.id) }
+
+        if (nearby.isEmpty()) {
+            Surface(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                color = CardWhite,
+                shadowElevation = 2.dp
+            ) {
+                Text(
+                    text = "No reports yet. Pick a category above or tap Scan road to report the first one.",
+                    fontSize = 14.sp,
+                    color = Muted,
+                    modifier = Modifier.padding(18.dp)
                 )
+            }
+        } else {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                nearby.take(3).forEach { report ->
+                    ReportCard(
+                        report = report,
+                        trailingText = distanceText(report) ?: report.whenText,
+                        onClick = { onReportClick(report.id) }
+                    )
+                }
             }
         }
     }
@@ -120,7 +196,13 @@ private fun SectionTitle(title: String) {
 }
 
 @Composable
-private fun HomeHeader() {
+private fun HomeHeader(
+    subtitle: String,
+    subtitleClickable: Boolean,
+    onSubtitleClick: () -> Unit,
+    onBellClick: () -> Unit
+) {
+    val unseen = MockData.unseenUpdates
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(
             modifier = Modifier
@@ -128,21 +210,52 @@ private fun HomeHeader() {
                 .background(Coral, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Text("R", fontSize = 18.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
+            Text(
+                AppSettings.userName.take(1).uppercase(),
+                fontSize = 18.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Navy
+            )
         }
         Spacer(Modifier.width(12.dp))
         Column(modifier = Modifier.weight(1f)) {
-            Text("Hi, Robert", fontSize = 20.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
-            Text("Ruiru · ${MockData.reports.size} reports near you today", fontSize = 13.sp, color = Muted)
+            Text(
+                "Hi, ${AppSettings.userName}",
+                fontSize = 20.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Navy,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                subtitle,
+                fontSize = 13.sp,
+                color = Muted,
+                modifier = Modifier.clickable(enabled = subtitleClickable, onClick = onSubtitleClick)
+            )
         }
-        IconButton(
-            onClick = { },
-            modifier = Modifier
-                .size(44.dp)
-                .shadow(2.dp, CircleShape)
-                .background(CardWhite, CircleShape)
-        ) {
-            Icon(Icons.Filled.Notifications, contentDescription = "Notifications", tint = Navy)
+        Box {
+            IconButton(
+                onClick = onBellClick,
+                modifier = Modifier
+                    .size(44.dp)
+                    .shadow(2.dp, CircleShape)
+                    .background(CardWhite, CircleShape)
+            ) {
+                Icon(Icons.Filled.Notifications, contentDescription = "Updates", tint = Navy)
+            }
+            if (AppSettings.showUpdateBadge && unseen > 0) {
+                Text(
+                    text = unseen.toString(),
+                    color = Navy,
+                    fontSize = 10.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .background(Coral, CircleShape)
+                        .padding(horizontal = 6.dp, vertical = 2.dp)
+                )
+            }
         }
     }
 }
@@ -225,6 +338,7 @@ private fun CategoryTile(
     @DrawableRes icon: Int,
     bg: Color,
     fg: Color,
+    onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Surface(
@@ -235,6 +349,7 @@ private fun CategoryTile(
     ) {
         Column(
             modifier = Modifier
+                .clickable(onClick = onClick)
                 .fillMaxWidth()
                 .padding(vertical = 14.dp, horizontal = 8.dp),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -250,13 +365,5 @@ private fun CategoryTile(
             Spacer(Modifier.height(8.dp))
             Text(label, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = Navy)
         }
-    }
-}
-
-@Preview(showBackground = true, backgroundColor = 0xFFF2E9E0, widthDp = 390, heightDp = 780)
-@Composable
-private fun HomeScreenPreview() {
-    ShimoradarTheme {
-        HomeScreen(onScanClick = {}, onSeeAllClick = {}, onReportClick = {})
     }
 }

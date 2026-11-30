@@ -63,6 +63,7 @@ import com.example.shimoradar.ui.theme.Navy
 import androidx.compose.foundation.Image
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import com.example.shimoradar.data.distanceText
 import com.example.shimoradar.ui.util.loadPhoto
 
 private val StepGrey = Color(0xFFCBD5E1)
@@ -185,7 +186,7 @@ fun ReportDetailScreen(
             ) {
                 InfoRow("Location", report.location)
                 InfoRow("Reported", report.whenText)
-                InfoRow("Distance from you", report.distance)
+                distanceText(report)?.let { InfoRow("Distance from you", it) }
                 InfoRow("Severity", report.severity)
                 if (report.description.isNotBlank()) {
                     InfoRow("Notes", report.description)
@@ -202,23 +203,10 @@ fun ReportDetailScreen(
             Text("Update status", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
             Spacer(Modifier.height(12.dp))
             ChoiceRow(
-                options = ReportStatus.values().map { it.label },
+                options = ReportStatus.entries.map { it.label },
                 selected = report.status.label,
                 onSelect = { label ->
-                    ReportStatus.values().firstOrNull { it.label == label }
-                        ?.let { MockData.updateStatus(report.id, it) }
-                }
-            )
-            Spacer(Modifier.height(24.dp))
-        }
-        if (isAdmin) {
-            Text("Update status", fontSize = 17.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
-            Spacer(Modifier.height(12.dp))
-            ChoiceRow(
-                options = ReportStatus.values().map { it.label },
-                selected = report.status.label,
-                onSelect = { label ->
-                    ReportStatus.values().firstOrNull { it.label == label }
+                    ReportStatus.entries.firstOrNull { it.label == label }
                         ?.let { MockData.updateStatus(report.id, it) }
                 }
             )

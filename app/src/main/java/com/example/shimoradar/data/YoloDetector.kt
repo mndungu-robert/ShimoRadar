@@ -100,13 +100,6 @@ class YoloDetector(context: Context) : DamageDetector {
             for (i in 0 until area) floats.put(2 * area + i, (pixels[i] and 0xFF) / 255f)
 
             tflite.run(inputBuffer, output)
-            var topScore = 0f
-            for (c in 0 until numClasses) {
-                for (i in 0 until numBoxes) {
-                    if (output[0][4 + c][i] > topScore) topScore = output[0][4 + c][i]
-                }
-            }
-            Log.d(TAG, "Highest class score in this image: ${"%.2f".format(topScore)}")
             decode(output[0], confidence, iouThreshold).take(5)
         } catch (e: Exception) {
             Log.e(TAG, "Inference failed", e)

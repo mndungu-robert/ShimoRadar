@@ -10,7 +10,9 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import com.example.shimoradar.ui.theme.ShimoradarTheme
 import androidx.lifecycle.lifecycleScope
+import com.example.shimoradar.data.AppSettings
 import com.example.shimoradar.data.Detector
+import com.example.shimoradar.data.MockData
 import com.example.shimoradar.data.YoloDetector
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -20,6 +22,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
+        MockData.init(applicationContext)
+        AppSettings.init(applicationContext)
         // Load the AI model in the background
         lifecycleScope.launch {
             try {

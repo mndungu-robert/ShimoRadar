@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.shimoradar.data.ReportStatus
 import com.example.shimoradar.data.RoadReport
+import com.example.shimoradar.data.distanceText
 import com.example.shimoradar.ui.theme.AmberBg
 import com.example.shimoradar.ui.theme.AmberFg
 import com.example.shimoradar.ui.theme.CardWhite
@@ -58,7 +59,7 @@ fun StatusChip(status: ReportStatus, modifier: Modifier = Modifier) {
 @Composable
 fun ReportCard(
     report: RoadReport,
-    trailingText: String = report.distance,
+    trailingText: String = distanceText(report) ?: report.whenText,
     modifier: Modifier = Modifier,
     onClick: () -> Unit = {}
 ) {

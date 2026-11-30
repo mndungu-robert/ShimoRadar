@@ -3,9 +3,11 @@ package com.example.shimoradar.ui.screens
 import android.Manifest
 import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.location.Location
 import android.net.Uri
+import android.provider.Settings
 import android.util.Log
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -235,6 +237,14 @@ fun ScanScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = Coral, contentColor = Navy),
                         modifier = Modifier.padding(top = 16.dp)
                     ) { Text("Allow camera", fontWeight = FontWeight.Bold) }
+                    TextButton(onClick = {
+                        context.startActivity(
+                            Intent(
+                                Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                                Uri.fromParts("package", context.packageName, null)
+                            )
+                        )
+                    }) { Text("Open app settings", color = Color.White) }
                 }
             }
         }
@@ -316,55 +326,7 @@ fun ScanScreen(
     }
 }
 
-@Composable
-private fun CameraPreview(
-    imageCapture: ImageCapture,
-    onCameraReady: (Camera) -> Unit,
-    modifier: Modifier = Modifier
-) {
-    val context = LocalContext.current
-    val lifecycleOwner = context as LifecycleOwner
 
-    // Release the camera when leaving the screen.
-    DisposableEffect(Unit) {
-        onDispose {
-            try {
-                ProcessCameraProvider.getInstance(context).get().unbindAll()
-            } catch (e: Exception) {
-                Log.w(TAG, "Could not release the camera", e)
-            }
-        }
-    }
-
-    AndroidView(
-        modifier = modifier,
-        factory = { ctx ->
-            val previewView = PreviewView(ctx).apply {
-                scaleType = PreviewView.ScaleType.FILL_CENTER
-            }
-            val providerFuture = ProcessCameraProvider.getInstance(ctx)
-            providerFuture.addListener({
-                val provider = providerFuture.get()
-                val preview = Preview.Builder().build().also {
-                    it.setSurfaceProvider(previewView.surfaceProvider)
-                }
-                try {
-                    provider.unbindAll()
-                    val bound = provider.bindToLifecycle(
-                        lifecycleOwner,
-                        CameraSelector.DEFAULT_BACK_CAMERA,
-                        preview,
-                        imageCapture
-                    )
-                    onCameraReady(bound)
-                } catch (e: Exception) {
-                    Log.e(TAG, "Camera binding failed", e)
-                }
-            }, ContextCompat.getMainExecutor(ctx))
-            previewView
-        }
-    )
-}
 
 @Composable
 private fun LocationRow(

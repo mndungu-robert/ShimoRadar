@@ -77,7 +77,7 @@ fun ReportFormScreen(
     val photoPath = remember(photoName) { File(File(context.filesDir, "reports"), photoName).path }
     val photo = remember(photoName) { loadPhoto(photoPath) }
 
-    var type by remember { mutableStateOf(DamageTypes.first()) }
+    var type by remember { mutableStateOf(ReportDraft.preferredType ?: DamageTypes.first()) }
     var severity by remember { mutableStateOf(ReportDraft.severity) }
     var notes by remember { mutableStateOf("") }
     var detection by remember { mutableStateOf<Detection?>(null) }
@@ -97,7 +97,7 @@ fun ReportFormScreen(
         val result = Detector.current.detect(photoPath)
         detection = result
         analysing = false
-        if (result != null) type = result.type
+        if (result != null && ReportDraft.preferredType == null) type = result.type
     }
 
     Column(
@@ -210,9 +210,7 @@ fun ReportFormScreen(
                     type = type,
                     location = locationText,
                     status = ReportStatus.REPORTED,
-                    distance = "Nearby",
-                    whenText = "Just now",
-                    iconRes = MockData.iconFor(type),
+                    createdAt = System.currentTimeMillis(),
                     severity = severity,
                     description = notes.trim(),
                     photoPath = photoPath,
@@ -220,7 +218,7 @@ fun ReportFormScreen(
                     longitude = ReportDraft.longitude,
                     aiLabel = detection?.let { "${it.label} · ${(it.confidence * 100).toInt()}%" }
                 )
-                MockData.reports.add(0, report)
+                MockData.addReport(report)
                 ReportDraft.clear()
                 Toast.makeText(context, "Report submitted", Toast.LENGTH_SHORT).show()
                 onSubmitted()

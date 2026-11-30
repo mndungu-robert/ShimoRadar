@@ -17,6 +17,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.example.shimoradar.data.ReportDraft
 import com.example.shimoradar.ui.components.AdminNavBar
 import com.example.shimoradar.ui.components.FloatingNavBar
 import com.example.shimoradar.ui.screens.AdminAccountScreen
@@ -29,6 +30,7 @@ import com.example.shimoradar.ui.screens.ReportDetailScreen
 import com.example.shimoradar.ui.screens.ReportFormScreen
 import com.example.shimoradar.ui.screens.ReportsScreen
 import com.example.shimoradar.ui.screens.ScanScreen
+import com.example.shimoradar.ui.screens.UpdatesScreen
 
 enum class Role { CITIZEN, ADMIN }
 
@@ -38,6 +40,7 @@ object Routes {
     const val SCAN = "scan"
     const val MAP = "map"
     const val PROFILE = "profile"
+    const val UPDATES = "updates"
     const val REPORT_DETAIL = "report/{id}"
     const val FORM = "form/{photo}"
 
@@ -77,6 +80,12 @@ fun SmartRoadApp() {
         }
     }
 
+    /** Opens the scan flow. [type] is pre-selected on the form when it came from a category tile. */
+    fun startScan(type: String?) {
+        ReportDraft.preferredType = type
+        navController.navigate(Routes.SCAN)
+    }
+
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         bottomBar = {
@@ -84,7 +93,7 @@ fun SmartRoadApp() {
                 FloatingNavBar(
                     currentRoute = currentRoute,
                     onTabClick = { navController.goToTab(it, Routes.HOME) },
-                    onScanClick = { navController.navigate(Routes.SCAN) }
+                    onScanClick = { startScan(null) }
                 )
             } else if (role == Role.ADMIN && currentRoute in adminTabs) {
                 AdminNavBar(
@@ -105,9 +114,11 @@ fun SmartRoadApp() {
             // ---- Citizen ----
             composable(Routes.HOME) {
                 HomeScreen(
-                    onScanClick = { navController.navigate(Routes.SCAN) },
+                    onScanClick = { startScan(null) },
                     onSeeAllClick = { navController.goToTab(Routes.REPORTS, Routes.HOME) },
-                    onReportClick = { navController.navigate(Routes.reportDetail(it)) }
+                    onReportClick = { navController.navigate(Routes.reportDetail(it)) },
+                    onCategoryClick = { startScan(it) },
+                    onBellClick = { navController.navigate(Routes.UPDATES) }
                 )
             }
             composable(Routes.REPORTS) {
@@ -118,6 +129,12 @@ fun SmartRoadApp() {
             }
             composable(Routes.PROFILE) {
                 ProfileScreen(onAdminAccess = { switchRole(Role.ADMIN) })
+            }
+            composable(Routes.UPDATES) {
+                UpdatesScreen(
+                    onBack = { navController.popBackStack() },
+                    onReportClick = { navController.navigate(Routes.reportDetail(it)) }
+                )
             }
             composable(Routes.SCAN) {
                 ScanScreen(

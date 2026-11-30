@@ -43,6 +43,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.shimoradar.data.ADMIN_PIN
+import com.example.shimoradar.data.AppSettings
 import com.example.shimoradar.data.MockData
 import com.example.shimoradar.data.ReportStatus
 import com.example.shimoradar.ui.theme.CardWhite
@@ -57,7 +58,7 @@ fun ProfileScreen(
     modifier: Modifier = Modifier
 ) {
     val reports = MockData.reports
-    var notifications by rememberSaveable { mutableStateOf(true) }
+    var showName by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
     var showPin by rememberSaveable { mutableStateOf(false) }
 
@@ -75,11 +76,16 @@ fun ProfileScreen(
                 .background(Coral, CircleShape),
             contentAlignment = Alignment.Center
         ) {
-            Text("R", fontSize = 36.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
+            Text(
+                AppSettings.userName.take(1).uppercase(),
+                fontSize = 36.sp,
+                fontWeight = FontWeight.ExtraBold,
+                color = Navy
+            )
         }
         Spacer(Modifier.height(12.dp))
-        Text("Robert", fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
-        Text("Ruiru", fontSize = 14.sp, color = Muted)
+        Text(AppSettings.userName, fontSize = 24.sp, fontWeight = FontWeight.ExtraBold, color = Navy)
+        Text("Citizen", fontSize = 14.sp, color = Muted)
 
         Spacer(Modifier.height(24.dp))
         Row(
@@ -107,10 +113,17 @@ fun ProfileScreen(
             shadowElevation = 2.dp
         ) {
             Column {
-                SettingRow(label = "Notifications", onClick = { notifications = !notifications }) {
+                SettingRow(label = "Edit name", onClick = { showName = true }) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Muted)
+                }
+                HorizontalDivider(color = Color(0xFFE2E8F0))
+                SettingRow(
+                    label = "Update alerts",
+                    onClick = { AppSettings.saveBadge(!AppSettings.showUpdateBadge) }
+                ) {
                     Switch(
-                        checked = notifications,
-                        onCheckedChange = { notifications = it },
+                        checked = AppSettings.showUpdateBadge,
+                        onCheckedChange = { AppSettings.saveBadge(it) },
                         colors = SwitchDefaults.colors(
                             checkedThumbColor = Color.White,
                             checkedTrackColor = CoralDark
@@ -127,6 +140,31 @@ fun ProfileScreen(
                 }
             }
         }
+    }
+
+    if (showName) {
+        var draft by remember { mutableStateOf(AppSettings.userName) }
+        AlertDialog(
+            onDismissRequest = { showName = false },
+            title = { Text("Your name") },
+            text = {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it.take(20) },
+                    singleLine = true,
+                    label = { Text("Name") }
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    AppSettings.saveName(draft)
+                    showName = false
+                }) { Text("Save") }
+            },
+            dismissButton = {
+                TextButton(onClick = { showName = false }) { Text("Cancel") }
+            }
+        )
     }
 
     if (showAbout) {
