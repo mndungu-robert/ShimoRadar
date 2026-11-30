@@ -1,0 +1,168 @@
+<?xml version="1.0" encoding="utf-8"?>
+<navigation xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/nav_graph"
+    app:startDestination="@id/splashScreen">
+
+    <!-- Splash Screen -->
+    <composable
+        android:id="@+id/splashScreen"
+        android:name="com.example.shimoradar.ui.screens.SplashScreen"
+        android:label="Splash Screen">
+        <action
+            android:id="@+id/action_splashScreen_to_homeScreen"
+            app:destination="@id/homeScreen"
+            app:popUpTo="@id/splashScreen"
+            app:popUpToInclusive="true" />
+    </composable>
+
+    <!-- Citizen Home Screen -->
+    <composable
+        android:id="@+id/homeScreen"
+        android:name="com.example.shimoradar.ui.screens.HomeScreen"
+        android:label="Home">
+        <action
+            android:id="@+id/action_homeScreen_to_reportsScreen"
+            app:destination="@id/reportsScreen" />
+        <action
+            android:id="@+id/action_homeScreen_to_mapScreen"
+            app:destination="@id/mapScreen" />
+        <action
+            android:id="@+id/action_homeScreen_to_profileScreen"
+            app:destination="@id/profileScreen" />
+        <action
+            android:id="@+id/action_homeScreen_to_updatesScreen"
+            app:destination="@id/updatesScreen" />
+        <action
+            android:id="@+id/action_homeScreen_to_scanScreen"
+            app:destination="@id/scanScreen" />
+        <action
+            android:id="@+id/action_homeScreen_to_reportDetailScreen"
+            app:destination="@id/reportDetailScreen" />
+    </composable>
+
+    <!-- Citizen Reports Screen -->
+    <composable
+        android:id="@+id/reportsScreen"
+        android:name="com.example.shimoradar.ui.screens.ReportsScreen"
+        android:label="Reports">
+        <action
+            android:id="@+id/action_reportsScreen_to_reportDetailScreen"
+            app:destination="@id/reportDetailScreen" />
+    </composable>
+
+    <!-- Citizen Map Screen -->
+    <composable
+        android:id="@+id/mapScreen"
+        android:name="com.example.shimoradar.ui.screens.MapScreen"
+        android:label="Map View">
+        <action
+            android:id="@+id/action_mapScreen_to_reportDetailScreen"
+            app:destination="@id/reportDetailScreen" />
+    </composable>
+
+    <!-- Citizen Profile Screen -->
+    <composable
+        android:id="@+id/profileScreen"
+        android:name="com.example.shimoradar.ui.screens.ProfileScreen"
+        android:label="Profile">
+        <action
+            android:id="@+id/action_profileScreen_to_adminDashboardScreen"
+            app:destination="@id/adminDashboardScreen" />
+    </composable>
+
+    <!-- Updates / Notifications Screen -->
+    <composable
+        android:id="@+id/updatesScreen"
+        android:name="com.example.shimoradar.ui.screens.UpdatesScreen"
+        android:label="Updates">
+        <action
+            android:id="@+id/action_updatesScreen_to_reportDetailScreen"
+            app:destination="@id/reportDetailScreen" />
+    </composable>
+
+    <!-- Scan Road Screen -->
+    <composable
+        android:id="@+id/scanScreen"
+        android:name="com.example.shimoradar.ui.screens.ScanScreen"
+        android:label="Scan Road">
+        <action
+            android:id="@+id/action_scanScreen_to_reportFormScreen"
+            app:destination="@id/reportFormScreen" />
+    </composable>
+
+    <!-- Report Form Screen -->
+    <composable
+        android:id="@+id/reportFormScreen"
+        android:name="com.example.shimoradar.ui.screens.ReportFormScreen"
+        android:label="New Report Form">
+        <action
+            android:id="@+id/action_reportFormScreen_to_reportsScreen"
+            app:destination="@id/reportsScreen"
+            app:popUpTo="@id/homeScreen" />
+    </composable>
+
+    <!-- Report Detail Screen -->
+    <composable
+        android:id="@+id/reportDetailScreen"
+        android:name="com.example.shimoradar.ui.screens.ReportDetailScreen"
+        android:label="Report Details">
+        <argument
+            android:name="id"
+            app:argType="integer"
+            android:defaultValue="-1" />
+    </composable>
+
+    <!-- KURA Admin Dashboard Screen -->
+    <composable
+        android:id="@+id/adminDashboardScreen"
+        android:name="com.example.shimoradar.ui.screens.AdminDashboardScreen"
+        android:label="KURA Admin Dashboard">
+        <action
+            android:id="@+id/action_adminDashboardScreen_to_adminReportsScreen"
+            app:destination="@id/adminReportsScreen" />
+        <action
+            android:id="@+id/action_adminDashboardScreen_to_adminMapScreen"
+            app:destination="@id/adminMapScreen" />
+        <action
+            android:id="@+id/action_adminDashboardScreen_to_adminAccountScreen"
+            app:destination="@id/adminAccountScreen" />
+        <action
+            android:id="@+id/action_adminDashboardScreen_to_reportDetailScreen"
+            app:destination="@id/reportDetailScreen" />
+    </composable>
+
+    <!-- Admin Reports Screen -->
+    <composable
+        android:id="@+id/adminReportsScreen"
+        android:name="com.example.shimoradar.ui.screens.AdminReportsScreen"
+        android:label="Admin Reports">
+        <action
+            android:id="@+id/action_adminReportsScreen_to_reportDetailScreen"
+            app:destination="@id/reportDetailScreen" />
+    </composable>
+
+    <!-- Admin Map Screen -->
+    <composable
+        android:id="@+id/adminMapScreen"
+        android:name="com.example.shimoradar.ui.screens.MapScreen"
+        android:label="Admin Map">
+        <action
+            android:id="@+id/action_adminMapScreen_to_reportDetailScreen"
+            app:destination="@id/reportDetailScreen" />
+    </composable>
+
+    <!-- Admin Account Screen -->
+    <composable
+        android:id="@+id/adminAccountScreen"
+        android:name="com.example.shimoradar.ui.screens.AdminAccountScreen"
+        android:label="Admin Account">
+        <action
+            android:id="@+id/action_adminAccountScreen_to_homeScreen"
+            app:destination="@id/homeScreen"
+            app:popUpTo="@id/homeScreen"
+            app:popUpToInclusive="true" />
+    </composable>
+
+</navigation>
