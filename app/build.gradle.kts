@@ -136,8 +136,8 @@ dependencies {
     // Splash screen
     implementation(libs.androidx.core.splashscreen)
 
-    // AI and TensorFlow Lite
-    implementation(libs.tensorflow.lite)
+    // AI inference (LiteRT, 16 KB page compatible)
+    implementation(libs.litert)
 
     // Maps
     implementation(libs.mapbox.maps.android)
