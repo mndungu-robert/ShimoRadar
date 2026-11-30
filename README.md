@@ -8,7 +8,7 @@
 | Natalie Chelagat | 189595 |
  
 - **Course:** Mobile Application Development
-- **AndroidStudio version:** Android Studio Rabbit 2 | 2026.2.2
+- **AndroidStudio version:** Android Studio Rabbit 2 | 2026.2.2 or newer (It may not run on older versions than the one suggested. Therefore, update your Android Studio)
 
 ## 1. Background, problem and solution
  
