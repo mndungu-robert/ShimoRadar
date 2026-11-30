@@ -146,3 +146,11 @@ private fun SummaryCard(total: Int, repaired: Int) {
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun ReportsScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        ReportsScreen(onReportClick = {})
+    }
+}

@@ -367,3 +367,17 @@ private fun CategoryTile(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun HomeScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        HomeScreen(
+            onScanClick = {},
+            onSeeAllClick = {},
+            onReportClick = {},
+            onCategoryClick = {},
+            onBellClick = {}
+        )
+    }
+}

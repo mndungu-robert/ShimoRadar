@@ -162,3 +162,11 @@ fun SplashScreen(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun SplashScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        SplashScreen(onFinished = {})
+    }
+}

@@ -257,3 +257,11 @@ private fun SettingRow(
         trailing()
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun ProfileScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        ProfileScreen(onAdminAccess = {})
+    }
+}

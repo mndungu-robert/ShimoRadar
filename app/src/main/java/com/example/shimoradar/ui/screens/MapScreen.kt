@@ -229,3 +229,11 @@ private fun markerColor(status: ReportStatus): Int = when (status) {
     ReportStatus.UNDER_REPAIR -> MarkerAmber
     ReportStatus.REPAIRED -> MarkerGreen
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun MapScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        MapScreen(onReportClick = {})
+    }
+}

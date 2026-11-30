@@ -80,3 +80,11 @@ fun AdminAccountScreen(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun AdminAccountScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        AdminAccountScreen(onExit = {})
+    }
+}

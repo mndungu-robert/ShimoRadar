@@ -279,3 +279,11 @@ private fun FieldLabel(text: String) {
         modifier = Modifier.padding(bottom = 8.dp)
     )
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun ReportFormScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        ReportFormScreen(photoName = "", onBack = {}, onSubmitted = {})
+    }
+}

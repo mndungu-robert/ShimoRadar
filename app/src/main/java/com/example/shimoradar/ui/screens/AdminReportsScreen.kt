@@ -77,3 +77,11 @@ fun AdminReportsScreen(
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun AdminReportsScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        AdminReportsScreen(onReportClick = {})
+    }
+}

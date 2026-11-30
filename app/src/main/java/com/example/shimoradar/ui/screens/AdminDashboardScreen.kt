@@ -238,3 +238,11 @@ private fun StatCard(label: String, value: String, valueColor: Color, modifier: 
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun AdminDashboardScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        AdminDashboardScreen(onReportClick = {}, onSeeAllClick = {})
+    }
+}

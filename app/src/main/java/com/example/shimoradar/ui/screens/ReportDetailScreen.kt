@@ -300,3 +300,11 @@ private fun openInMaps(context: Context, report: RoadReport) {
         Toast.makeText(context, "No maps app found", Toast.LENGTH_SHORT).show()
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun ReportDetailScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        ReportDetailScreen(reportId = 1, onBack = {}, isAdmin = true)
+    }
+}

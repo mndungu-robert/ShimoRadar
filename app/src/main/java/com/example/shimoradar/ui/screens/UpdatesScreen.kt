@@ -134,3 +134,11 @@ private fun UpdateRow(event: ReportEvent, onClick: () -> Unit) {
         }
     }
 }
+
+@androidx.compose.ui.tooling.preview.Preview(showBackground = true)
+@Composable
+private fun UpdatesScreenPreview() {
+    com.example.shimoradar.ui.theme.ShimoradarTheme {
+        UpdatesScreen(onBack = {}, onReportClick = {})
+    }
+}
