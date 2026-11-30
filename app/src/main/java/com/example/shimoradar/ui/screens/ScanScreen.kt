@@ -2,6 +2,7 @@ package com.example.shimoradar.ui.screens
 
 import android.Manifest
 import android.app.Activity
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -150,18 +151,23 @@ fun ScanScreen(
         onCaptured(file.name)
     }
 
-    val pickLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.PickVisualMedia()
-    ) { uri ->
-        if (uri != null) {
-            val file = copyToAppStorage(context, uri)
-            if (file != null) {
-                proceedWith(file)
-            } else {
-                Toast.makeText(context, "Could not open that photo", Toast.LENGTH_SHORT).show()
-            }
+    fun handlePickedImage(uri: Uri?) {
+        if (uri == null) return
+        val file = copyToAppStorage(context, uri)
+        if (file != null) {
+            proceedWith(file)
+        } else {
+            Toast.makeText(context, "Could not open that photo", Toast.LENGTH_SHORT).show()
         }
     }
+
+    val pickLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.PickVisualMedia()
+    ) { uri -> handlePickedImage(uri) }
+
+    val contentLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.GetContent()
+    ) { uri -> handlePickedImage(uri) }
 
     Column(
         modifier = modifier
@@ -313,9 +319,17 @@ fun ScanScreen(
                 }
                 TextButton(
                     onClick = {
-                        pickLauncher.launch(
-                            PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
-                        )
+                        if (hasPhotoPicker(context)) {
+                            try {
+                                pickLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)
+                                )
+                            } catch (e: ActivityNotFoundException) {
+                                contentLauncher.launch("image/*")
+                            }
+                        } else {
+                            contentLauncher.launch("image/*")
+                        }
                     },
                     modifier = Modifier.fillMaxWidth()
                 ) {
@@ -398,6 +412,11 @@ private fun ScanRoundButton(onClick: () -> Unit, content: @Composable () -> Unit
 
 private fun isGranted(context: Context, permission: String): Boolean =
     ContextCompat.checkSelfPermission(context, permission) == PackageManager.PERMISSION_GRANTED
+
+private fun hasPhotoPicker(context: Context): Boolean {
+    val intent = Intent("android.provider.action.PICK_IMAGES")
+    return context.packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY) != null
+}
 
 private fun hasLocationPermission(context: Context): Boolean =
     isGranted(context, Manifest.permission.ACCESS_FINE_LOCATION) ||
